@@ -1,0 +1,74 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+}
+
+#root {
+  width: 100%;
+}
+
+.auth-page {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f0f4f9 0%, #e5eef5 100%);
+  position: relative;
+  padding: 40px 20px;
+  overflow-y: auto;
+}
+
+.auth-background {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg width='600' height='800' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='dnaGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2364b5f6;stop-opacity:0.15'/%3E%3Cstop offset='100%25' style='stop-color:%236c63ff;stop-opacity:0.08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 150 0 Q 120 50 150 100 Q 180 150 150 200 Q 120 250 150 300 Q 180 350 150 400 Q 120 450 150 500 Q 180 550 150 600 Q 120 650 150 700 Q 180 750 150 800' stroke='%2390caf9' stroke-width='2' fill='none' opacity='0.2'/%3E%3Cpath d='M 350 0 Q 380 50 350 100 Q 320 150 350 200 Q 380 250 350 300 Q 320 350 350 400 Q 380 450 350 500 Q 320 550 350 600 Q 380 650 350 700 Q 320 750 350 800' stroke='%2390caf9' stroke-width='2' fill='none' opacity='0.2'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  background-size: contain;
+  pointer-events: none;
+  opacity: 0.6;
+  z-index: 0;
+}
+
+.auth-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: center;
+  margin: auto;
+}
+
+@media (max-width: 1200px) {
+  .auth-background {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .auth-background {
+    width: 100%;
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 16px;
+  }
+}
