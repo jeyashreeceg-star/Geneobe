@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../../styles/DoctorDashboard.css';
-import { CheckCircle2, XCircle, Clock, Eye } from 'lucide-react';
+import SettingsComponent from '../Settings/Settings';
+import { CheckCircle2, XCircle, Clock, Eye, FileSpreadsheet, Table2, Settings, LogOut } from 'lucide-react';
 
 interface Review {
   extraction_id: number;
@@ -10,24 +11,28 @@ interface Review {
   created_at: string;
   row_count: number;
   preview: any[];
+  has_excel?: boolean;
   status?: string;
   reviewed_at?: string;
   feedback?: string;
 }
 
+const API_BASE = 'http://localhost:8000';
+
 interface DoctorDashboardContentProps {
   activeTab: string;
   user?: any;
+  onLogout?: () => void;
 }
 
-const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeTab, user }) => {
+const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeTab: initialTab, user, onLogout }) => {
   const [pendingReviews, setPendingReviews] = useState<Review[]>([]);
   const [completedReviews, setCompletedReviews] = useState<Review[]>([]);
-  const [feedback, setFeedback] = useState<{ [key: number]: string }>({});
-  const [processing, setProcessing] = useState(false);
-  const [processingId, setProcessingId] = useState<number | null>(null);
+  const [commentByExtractionId, setCommentByExtractionId] = useState<{ [key: number]: string }>({});
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState(initialTab || 'pending');
 
   useEffect(() => {
     fetchReviews();
@@ -38,12 +43,11 @@ const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeT
   const fetchReviews = async () => {
     try {
       const token = localStorage.getItem('access_token');
-      
       const [pendingRes, completedRes] = await Promise.all([
-        fetch('http://localhost:8000/api/doctor/pending_reviews', {
+        fetch(`${API_BASE}/api/doctor/pending_reviews`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch('http://localhost:8000/api/doctor/completed_reviews', {
+        fetch(`${API_BASE}/api/doctor/completed_reviews`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -52,7 +56,6 @@ const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeT
         const data = await pendingRes.json();
         setPendingReviews(data.pending_reviews || []);
       }
-
       if (completedRes.ok) {
         const data = await completedRes.json();
         setCompletedReviews(data.completed_reviews || []);
@@ -62,58 +65,28 @@ const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeT
     }
   };
 
-  const handleApprove = async (extractionId: number) => {
-    setProcessing(true);
-    setProcessingId(extractionId);
+  const downloadExcel = async (review: Review) => {
+    setDownloadingId(review.extraction_id);
     try {
       const token = localStorage.getItem('access_token');
-      const response = await fetch(
-        `http://localhost:8000/api/doctor/approve/${extractionId}`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      if (response.ok) {
-        setPendingReviews(pendingReviews.filter(r => r.extraction_id !== extractionId));
-        fetchReviews();
-      }
-    } catch (error) {
-      console.error('Error approving:', error);
+      const res = await fetch(`${API_BASE}/api/doctor/download_excel/${review.extraction_id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Download failed');
+      
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const filename = review.pdf_filename.replace(/\.pdf$/i, '.xlsx');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Failed to download Excel');
     } finally {
-      setProcessing(false);
-      setProcessingId(null);
-    }
-  };
-
-  const handleReject = async (extractionId: number) => {
-    const rejectFeedback = feedback[extractionId] || 'Rejected by doctor';
-    setProcessing(true);
-    setProcessingId(extractionId);
-
-    try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch(
-        `http://localhost:8000/api/doctor/reject/${extractionId}?feedback=${encodeURIComponent(
-          rejectFeedback
-        )}`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      if (response.ok) {
-        setFeedback({ ...feedback, [extractionId]: '' });
-        setPendingReviews(pendingReviews.filter(r => r.extraction_id !== extractionId));
-        fetchReviews();
-      }
-    } catch (error) {
-      console.error('Error rejecting:', error);
-    } finally {
-      setProcessing(false);
-      setProcessingId(null);
+      setDownloadingId(null);
     }
   };
 
@@ -127,141 +100,170 @@ const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeT
     setSelectedReview(null);
   };
 
+  const openSheet = (review: Review) => {
+    const url = `/doctor/sheet/${review.extraction_id}`;
+    window.open(url, '_blank');
+  };
+
+  const doctorInitial = user?.full_name?.charAt(0)?.toUpperCase() || 'D';
+  const doctorName = user?.full_name || 'Doctor';
+
   return (
-    <div className="doctor-dashboard-content">
-      <div className="reviews-container">
+    <div className="doctor-dashboard">
+      {/* Top Colorful Navbar */}
+      <div className="top-navbar">
+        <div className="navbar-left">
+          <h1>🧬 GeneObe</h1>
+        </div>
+        
+        <div className="navbar-center">
+          <button 
+            className={`nav-item ${activeTab === 'pending' ? 'active' : ''}`}
+            onClick={() => setActiveTab('pending')}
+          >
+            <Clock size={18} />
+            Pending Reviews
+          </button>
+          <button 
+            className={`nav-item ${activeTab === 'completed' ? 'active' : ''}`}
+            onClick={() => setActiveTab('completed')}
+          >
+            <CheckCircle2 size={18} />
+            Completed
+          </button>
+          <button 
+            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('settings')}
+          >
+            <Settings size={18} />
+            Settings
+          </button>
+        </div>
+
+        <div className="navbar-right">
+          <div className="doctor-info">
+            <div className="doctor-avatar">
+              {doctorInitial}
+            </div>
+            <span>Dr. {doctorName}</span>
+          </div>
+          <button className="logout-btn" onClick={onLogout}>
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="main-content">
         {activeTab === 'pending' && (
-          <div className="reviews-section">
-            <h2 className="section-title">
-              <Clock size={24} />
-              Pending Reviews ({pendingReviews.length})
-            </h2>
+          <>
+            <div className="section-header">
+              <div className="section-title">
+                <Clock size={28} />
+                <h2>Pending Reviews</h2>
+                <span className="badge">{pendingReviews.length}</span>
+              </div>
+            </div>
 
             {pendingReviews.length === 0 ? (
               <div className="empty-state">
-                <Clock size={64} className="empty-icon" />
+                <Clock size={64} />
                 <h3>No Pending Reviews</h3>
                 <p>All extractions have been reviewed!</p>
               </div>
             ) : (
-              <div className="reviews-list">
+              <div className="reviews-grid">
                 {pendingReviews.map((review) => (
-                  <div key={review.extraction_id} className="review-item">
-                    <div className="review-header">
-                      <div className="review-info">
-                        <h3>{review.pdf_filename}</h3>
-                        <p className="researcher-info">
-                          📧 {review.researcher_name} ({review.researcher_email})
-                        </p>
-                        <p className="row-info">📊 {review.row_count} rows extracted</p>
-                        <p className="date-info">
-                          📅 {new Date(review.created_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="review-actions">
-                        <button
-                          className="btn-preview"
-                          onClick={() => openPreview(review)}
-                        >
-                          <Eye size={18} />
-                          Preview
-                        </button>
-                        <button
-                          className="btn-approve"
-                          onClick={() => handleApprove(review.extraction_id)}
-                          disabled={processing && processingId === review.extraction_id}
-                        >
-                          {processing && processingId === review.extraction_id ? (
-                            'Approving...'
-                          ) : (
-                            <>
-                              <CheckCircle2 size={18} />
-                              Approve
-                            </>
-                          )}
-                        </button>
-                        <button
-                          className="btn-reject"
-                          onClick={() => handleReject(review.extraction_id)}
-                          disabled={processing && processingId === review.extraction_id}
-                        >
-                          {processing && processingId === review.extraction_id ? (
-                            'Rejecting...'
-                          ) : (
-                            <>
-                              <XCircle size={18} />
-                              Reject
-                            </>
-                          )}
-                        </button>
+                  <div key={review.extraction_id} className="review-card">
+                    <div className="card-header">
+                      <h3>{review.pdf_filename}</h3>
+                      <div className="card-badges">
+                        <span className="badge-count">📊 {review.row_count} rows</span>
+                        <span className="badge-date">📅 {new Date(review.created_at).toLocaleDateString()}</span>
                       </div>
                     </div>
+                    
+                    <div className="card-info">
+                      <p>👨‍🔬 {review.researcher_name}</p>
+                      <p>📧 {review.researcher_email}</p>
+                    </div>
 
-                    <div className="review-feedback">
+                    <div className="card-actions">
+                      <button className="btn-action btn-open" onClick={() => openSheet(review)}>
+                        <Table2 size={16} />
+                        Open Sheet
+                      </button>
+                      <button 
+                        className="btn-action btn-excel" 
+                        onClick={() => downloadExcel(review)}
+                        disabled={downloadingId === review.extraction_id}
+                      >
+                        <FileSpreadsheet size={16} />
+                        {downloadingId === review.extraction_id ? 'Downloading...' : 'Download Excel'}
+                      </button>
+                      <button className="btn-action btn-preview" onClick={() => openPreview(review)}>
+                        <Eye size={16} />
+                        Preview
+                      </button>
+                    </div>
+
+                    <div className="card-comment">
                       <textarea
-                        placeholder="Add feedback for rejection (optional)"
-                        value={feedback[review.extraction_id] || ''}
+                        placeholder="Doctor comment (required for reject, optional for approve)"
+                        value={commentByExtractionId[review.extraction_id] || ''}
                         onChange={(e) =>
-                          setFeedback({
-                            ...feedback,
+                          setCommentByExtractionId({
+                            ...commentByExtractionId,
                             [review.extraction_id]: e.target.value,
                           })
                         }
-                        rows={3}
+                        rows={2}
                       />
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </>
         )}
 
         {activeTab === 'completed' && (
-          <div className="reviews-section">
-            <h2 className="section-title">
-              <CheckCircle2 size={24} />
-              Completed Reviews ({completedReviews.length})
-            </h2>
+          <>
+            <div className="section-header">
+              <div className="section-title">
+                <CheckCircle2 size={28} />
+                <h2>Completed Reviews</h2>
+                <span className="badge">{completedReviews.length}</span>
+              </div>
+            </div>
 
             {completedReviews.length === 0 ? (
               <div className="empty-state">
-                <CheckCircle2 size={64} className="empty-icon" />
+                <CheckCircle2 size={64} />
                 <h3>No Completed Reviews</h3>
-                <p>Reviewed extractions will appear here.</p>
+                <p>Reviewed extractions will appear here</p>
               </div>
             ) : (
-              <div className="reviews-list">
+              <div className="reviews-grid">
                 {completedReviews.map((review) => (
-                  <div key={review.extraction_id} className="review-item completed">
-                    <div className="review-header">
-                      <div className="review-info">
-                        <h3>{review.pdf_filename}</h3>
-                        <p className="researcher-info">
-                          📧 {review.researcher_name}
-                        </p>
-                        <p className="status-badge">
-                          {review.status === 'approved' ? (
-                            <>
-                              <CheckCircle2 size={16} />
-                              Approved
-                            </>
-                          ) : (
-                            <>
-                              <XCircle size={16} />
-                              Rejected
-                            </>
-                          )}
-                        </p>
-                        <p className="date-info">
-                          📅 {new Date(review.reviewed_at || '').toLocaleDateString()}
-                        </p>
+                  <div key={review.extraction_id} className="review-card completed">
+                    <div className="card-header">
+                      <h3>{review.pdf_filename}</h3>
+                      <div className={`status-badge ${review.status}`}>
+                        {review.status === 'approved' ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
+                        {review.status}
                       </div>
+                    </div>
+                    
+                    <div className="card-info">
+                      <p>👨‍🔬 {review.researcher_name}</p>
+                      <p>📅 Reviewed: {new Date(review.reviewed_at || '').toLocaleDateString()}</p>
                     </div>
 
                     {review.feedback && (
-                      <div className="feedback-display">
-                        <strong>Feedback:</strong>
+                      <div className="card-feedback">
+                        <strong>Comment:</strong>
                         <p>{review.feedback}</p>
                       </div>
                     )}
@@ -269,66 +271,53 @@ const DoctorDashboardContent: React.FC<DoctorDashboardContentProps> = ({ activeT
                 ))}
               </div>
             )}
-          </div>
+          </>
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsComponent user={user} />
         )}
       </div>
 
-      {/* ✅ FULL DATA PREVIEW MODAL */}
+      {/* Preview Modal */}
       {showPreviewModal && selectedReview && (
         <div className="modal-overlay" onClick={closePreview}>
-          <div className="modal-content large" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>📊 Data Preview - {selectedReview.pdf_filename}</h2>
-              <button className="btn-close" onClick={closePreview}>✕</button>
+              <h3>Preview: {selectedReview.pdf_filename}</h3>
+              <button className="modal-close" onClick={closePreview}>×</button>
             </div>
-
             <div className="modal-body">
-              <p className="preview-count">
+              <div className="preview-info">
                 Showing {selectedReview.preview.length} of {selectedReview.row_count} rows
-              </p>
-
-              {selectedReview.preview.length > 0 ? (
-                <div className="preview-table-wrapper">
-                  <table className="preview-table">
-                    <thead>
-                      <tr>
-                        <th>Gene</th>
-                        <th>Traits</th>
-                        <th>RSID</th>
-                        <th>Nutrient</th>
-                        <th>Risk Allele</th>
-                        <th>Reference</th>
-                        <th>Findings</th>
+              </div>
+              <div className="table-wrapper">
+                <table className="preview-table">
+                  <thead>
+                    <tr>
+                      <th>Gene</th>
+                      <th>Traits</th>
+                      <th>RSID</th>
+                      <th>Nutrient</th>
+                      <th>Findings</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedReview.preview.map((row, idx) => (
+                      <tr key={idx}>
+                        <td>{row.gene || '-'}</td>
+                        <td>{row.traits || '-'}</td>
+                        <td>{row.rsid || '-'}</td>
+                        <td>{row.nutrient_involved || '-'}</td>
+                        <td className="findings-cell">{row.findings ? row.findings.substring(0, 100) : '-'}</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {selectedReview.preview.map((row, idx) => (
-                        <tr key={idx}>
-                          <td className="cell-gene">{row.gene || '-'}</td>
-                          <td>{row.traits || '-'}</td>
-                          <td className="cell-rsid">{row.rsid || '-'}</td>
-                          <td>{row.nutrient_involved || '-'}</td>
-                          <td>{row.risk_allele || '-'}</td>
-                          <td className="cell-reference">{row.reference || '-'}</td>
-                          <td className="cell-findings">
-                            {row.findings ? row.findings.substring(0, 80) + '...' : '-'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="empty-preview">
-                  <p>No data available for preview</p>
-                </div>
-              )}
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-
             <div className="modal-footer">
-              <button className="btn-close-modal" onClick={closePreview}>
-                Close Preview
-              </button>
+              <button onClick={closePreview}>Close</button>
             </div>
           </div>
         </div>

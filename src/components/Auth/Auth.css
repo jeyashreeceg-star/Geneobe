@@ -88,31 +88,38 @@
   margin-bottom: 30px;
 }
 
+/* FIXED - Icon inside input without overlapping */
 .form-group {
   position: relative;
-  display: flex;
-  align-items: center;
+  width: 100%;
+  margin-bottom: 16px;
 }
 
-.input-icon {
+.form-group .input-icon {
   position: absolute;
-  left: 16px;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
   color: #94a3b8;
-  pointer-events: none;
+  z-index: 1;
 }
 
 .form-group input {
   width: 100%;
-  padding: 14px 16px 14px 48px;
+  height: 52px;
+  padding: 0 16px 0 46px;
   border: 2px solid #e2e8f0;
   border-radius: 12px;
   font-size: 16px;
   color: #1e293b;
   background: #ffffff;
   transition: all 0.2s ease;
+  box-sizing: border-box;
 }
 
 .form-group input::placeholder {
@@ -347,6 +354,23 @@
     top: 16px;
     left: 16px;
   }
+  
+  .form-group input {
+    height: 48px;
+    padding: 0 16px 0 42px;
+    font-size: 14px;
+  }
+  
+  .form-group .input-icon {
+    left: 10px;
+    width: 20px;
+    height: 20px;
+  }
+  
+  .form-group .input-icon svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -386,5 +410,22 @@
   .card-icon svg {
     width: 70px;
     height: 70px;
+  }
+  
+  .form-group input {
+    height: 44px;
+    padding: 0 12px 0 38px;
+    font-size: 13px;
+  }
+  
+  .form-group .input-icon {
+    left: 8px;
+    width: 18px;
+    height: 18px;
+  }
+  
+  .form-group .input-icon svg {
+    width: 16px;
+    height: 16px;
   }
 }

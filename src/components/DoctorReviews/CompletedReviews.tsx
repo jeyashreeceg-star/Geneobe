@@ -24,10 +24,7 @@ const CompletedReviews: React.FC<CompletedReviewsProps> = ({ reviews }) => {
       ) : (
         <div className="reviews-grid">
           {reviews.map((review) => (
-            <div
-              key={review.extraction_id}
-              className={`review-card completed ${review.status}`}
-            >
+            <div key={review.extraction_id} className={`review-card completed ${review.status}`}>
               <div className="review-header">
                 <h3 className="review-filename">{review.pdf_filename}</h3>
                 <span className={`review-status ${review.status}`}>

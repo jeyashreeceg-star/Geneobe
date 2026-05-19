@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import '../../styles/Dashboard.css';
+import '../../styles/ResearcherDashboard.css';
 import PDFUploader from '../PDFUploader/PDFUploader';
 import RecentUploads from '../RecentUploads/RecentUploads';
 import ApprovedDownloads from '../ApprovedDownloads/ApprovedDownloads';
 import Settings from '../Settings/Settings';
-import { Settings as SettingsIcon } from 'lucide-react';
+import { Settings as SettingsIcon, Upload, Download, User, LogOut } from 'lucide-react';
 
 interface User {
   id: number;
@@ -14,8 +14,9 @@ interface User {
 }
 
 interface DashboardProps {
-  activeTab: string;
+  activeTab?: string;
   user?: User;
+  onLogout?: () => void;
 }
 
 interface Upload {
@@ -35,15 +36,11 @@ interface ApprovedFile {
   excel_path: string;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ activeTab, user }) => {
+const ResearcherDashboard: React.FC<DashboardProps> = ({ activeTab = 'upload', user, onLogout }) => {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [approvedFiles, setApprovedFiles] = useState<ApprovedFile[]>([]);
   const [analyzing, setAnalyzing] = useState<number | null>(null);
   const [currentTab, setCurrentTab] = useState(activeTab);
-
-  useEffect(() => {
-    setCurrentTab(activeTab);
-  }, [activeTab]);
 
   useEffect(() => {
     if (currentTab === 'upload') {
@@ -52,8 +49,6 @@ const Dashboard: React.FC<DashboardProps> = ({ activeTab, user }) => {
       return () => clearInterval(interval);
     } else if (currentTab === 'downloads') {
       fetchApprovedFiles();
-      const interval = setInterval(fetchApprovedFiles, 5000);
-      return () => clearInterval(interval);
     }
   }, [currentTab]);
 
@@ -91,7 +86,6 @@ const Dashboard: React.FC<DashboardProps> = ({ activeTab, user }) => {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (response.ok) {
         setTimeout(fetchUploads, 1000);
       }
@@ -108,7 +102,6 @@ const Dashboard: React.FC<DashboardProps> = ({ activeTab, user }) => {
       const response = await fetch(`http://localhost:8000/api/download_excel/${extraction_id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (response.ok) {
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
@@ -125,40 +118,99 @@ const Dashboard: React.FC<DashboardProps> = ({ activeTab, user }) => {
     }
   };
 
-  const handleFilesUpload = () => {
-    fetchUploads();
-  };
+  const completedCount = uploads.filter(u => u.status === 'completed').length;
+  const approvedCount = approvedFiles.length;
 
   return (
-    <div className="dashboard">
-      <div className="dna-background"></div>
+    <div className="researcher-dashboard">
+      {/* Top Navigation Bar */}
+      <div className="top-navbar">
+        <div className="navbar-left">
+          <h1>GeneObe</h1>
+          <span className="role-badge">Researcher</span>
+        </div>
+        
+        <div className="navbar-center">
+          <button 
+            className={`nav-btn ${currentTab === 'upload' ? 'active' : ''}`}
+            onClick={() => setCurrentTab('upload')}
+          >
+            <Upload size={16} />
+            Upload Papers
+          </button>
+          <button 
+            className={`nav-btn ${currentTab === 'downloads' ? 'active' : ''}`}
+            onClick={() => setCurrentTab('downloads')}
+          >
+            <Download size={16} />
+            Downloads
+          </button>
+          <button 
+            className={`nav-btn ${currentTab === 'settings' ? 'active' : ''}`}
+            onClick={() => setCurrentTab('settings')}
+          >
+            <SettingsIcon size={16} />
+            Settings
+          </button>
+        </div>
 
-      <div className="dashboard-content">
-        <h1 className="dashboard-title">Researcher Dashboard</h1>
+        <div className="navbar-right">
+          <div className="user-info">
+            <User size={14} />
+            <span>{user?.full_name || 'Researcher'}</span>
+          </div>
+          <button className="logout-btn" onClick={onLogout}>
+            <LogOut size={14} />
+            Logout
+          </button>
+        </div>
+      </div>
 
+      {/* Main Content */}
+      <div className="main-content">
         {currentTab === 'upload' && (
-          <div className="dashboard-layout">
-            <div className="main-section">
-              <PDFUploader onFilesUpload={handleFilesUpload} />
+          <>
+            {/* Stats Banner */}
+            <div className="stats-banner">
+              <div className="banner-content">
+                <h2>Welcome back, {user?.full_name?.split(' ')[0] || 'Researcher'}!</h2>
+                <p>Upload your research PDFs for genetic data extraction</p>
+              </div>
+              <div className="stats-group">
+                <div className="stat">
+                  <div className="stat-number">{completedCount}</div>
+                  <div className="stat-label">Completed</div>
+                </div>
+                <div className="stat">
+                  <div className="stat-number">{approvedCount}</div>
+                  <div className="stat-label">Approved</div>
+                </div>
+              </div>
             </div>
 
-            <aside className="sidebar-right">
-              <RecentUploads 
-                uploads={uploads.map((u) => ({
-                  id: u.extraction_id.toString(),
-                  name: u.pdf_filename,
-                  size: u.file_size,
-                  status: u.status as 'processing' | 'completed' | 'error',
-                  uploadedAt: new Date(u.created_at),
-                  extractionId: u.extraction_id,
-                  file_size_mb: u.file_size_mb,
-                  feedback: u.feedback,
-                }))} 
-                onAnalyze={handleAnalyze}
-                analyzing={analyzing}
-              />
-            </aside>
-          </div>
+            {/* Two Column Layout */}
+            <div className="two-column-layout">
+              <div className="upload-column">
+                <PDFUploader onFilesUpload={fetchUploads} />
+              </div>
+              <div className="recent-column">
+                <RecentUploads 
+                  uploads={uploads.map((u) => ({
+                    id: u.extraction_id.toString(),
+                    name: u.pdf_filename,
+                    size: u.file_size,
+                    status: u.status as 'processing' | 'completed' | 'error',
+                    uploadedAt: new Date(u.created_at),
+                    extractionId: u.extraction_id,
+                    file_size_mb: u.file_size_mb,
+                    feedback: u.feedback,
+                  }))} 
+                  onAnalyze={handleAnalyze}
+                  analyzing={analyzing}
+                />
+              </div>
+            </div>
+          </>
         )}
 
         {currentTab === 'downloads' && (
@@ -176,4 +228,4 @@ const Dashboard: React.FC<DashboardProps> = ({ activeTab, user }) => {
   );
 };
 
-export default Dashboard;
+export default ResearcherDashboard;

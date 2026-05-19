@@ -1,27 +1,86 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# =========================
+# Dependencies
+# =========================
+node_modules/
+venv/
+env/
+.venv/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-.env
+# =========================
+# Python
+# =========================
 __pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.sqlite3
 *.db
-uploads/
-excel_outputs/
-# production
-/build
-.env
-# misc
-.DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
+# =========================
+# Environment files
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Build folders
+# =========================
+build/
+dist/
+.next/
+out/
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# =========================
+# IDE / Editor files
+# =========================
+.vscode/
+.idea/
+*.swp
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Uploads / generated files
+# =========================
+uploads/
+excel_outputs/
+temp/
+tmp/
+
+# =========================
+# Testing / Coverage
+# =========================
+coverage/
+.pytest_cache/
+htmlcov/
+
+# =========================
+# Flask
+# =========================
+instance/
+.flaskenv
+
+# =========================
+# React / Vite
+# =========================
+.cache/
+vite.svg
+
+# =========================
+# Jupyter
+# =========================
+.ipynb_checkpoints/

@@ -12,18 +12,14 @@ interface ReviewItem {
 
 interface PendingReviewsProps {
   reviews: ReviewItem[];
-  onApprove: (extractionId: number) => void;
-  onReject: (extractionId: number, feedback: string) => void;
+  onApprove: (extractionId: number, comment?: string) => void;
+  onReject: (extractionId: number, comment: string) => void;
 }
 
-const PendingReviews: React.FC<PendingReviewsProps> = ({
-  reviews,
-  onApprove,
-  onReject,
-}) => {
+const PendingReviews: React.FC<PendingReviewsProps> = ({ reviews, onApprove, onReject }) => {
   const [selectedReview, setSelectedReview] = useState<ReviewItem | null>(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [comment, setComment] = useState('');
   const [rejectingId, setRejectingId] = useState<number | null>(null);
 
   const handleRejectClick = (extractionId: number) => {
@@ -33,9 +29,9 @@ const PendingReviews: React.FC<PendingReviewsProps> = ({
 
   const handleSubmitFeedback = () => {
     if (rejectingId) {
-      onReject(rejectingId, feedback);
+      onReject(rejectingId, comment);
       setShowFeedbackModal(false);
-      setFeedback('');
+      setComment('');
       setRejectingId(null);
     }
   };
@@ -60,26 +56,17 @@ const PendingReviews: React.FC<PendingReviewsProps> = ({
                 <p><strong>Uploaded:</strong> {new Date(review.created_at).toLocaleDateString()}</p>
               </div>
 
-              <button
-                className="btn-preview"
-                onClick={() => setSelectedReview(review)}
-              >
+              <button className="btn-preview" onClick={() => setSelectedReview(review)}>
                 <Eye size={16} />
                 Preview Data
               </button>
 
               <div className="review-actions">
-                <button
-                  className="btn-approve"
-                  onClick={() => onApprove(review.extraction_id)}
-                >
+                <button className="btn-approve" onClick={() => onApprove(review.extraction_id)}>
                   <Check size={18} />
                   Approve
                 </button>
-                <button
-                  className="btn-reject"
-                  onClick={() => handleRejectClick(review.extraction_id)}
-                >
+                <button className="btn-reject" onClick={() => handleRejectClick(review.extraction_id)}>
                   <X size={18} />
                   Reject
                 </button>
@@ -132,21 +119,15 @@ const PendingReviews: React.FC<PendingReviewsProps> = ({
             <textarea
               className="feedback-textarea"
               placeholder="Describe the issues found in the data..."
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
               rows={5}
             />
             <div className="modal-actions">
-              <button
-                className="btn-cancel"
-                onClick={() => setShowFeedbackModal(false)}
-              >
+              <button className="btn-cancel" onClick={() => setShowFeedbackModal(false)}>
                 Cancel
               </button>
-              <button
-                className="btn-submit-reject"
-                onClick={handleSubmitFeedback}
-              >
+              <button className="btn-submit-reject" onClick={handleSubmitFeedback}>
                 Submit Rejection
               </button>
             </div>

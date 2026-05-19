@@ -1,77 +1,278 @@
-.dashboard {
-  flex: 1;
-  overflow-y: auto;
-  position: relative;
-  background: linear-gradient(135deg, #f0f4f9 0%, #e5eef5 100%);
+/* Researcher Dashboard - Full Web App Layout */
+.researcher-dashboard {
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
 }
 
-.dna-background {
-  position: fixed;
+/* Navigation Bar */
+.dashboard-nav {
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
   top: 0;
-  right: 0;
-  width: 55%;
-  height: 100%;
-  background-image: url("data:image/svg+xml,%3Csvg width='600' height='800' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='dnaGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2364b5f6;stop-opacity:0.15'/%3E%3Cstop offset='100%25' style='stop-color:%236c63ff;stop-opacity:0.08'/%3E%3C/linearGradient%3E%3ClinearGradient id='dnaLine' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%2390caf9;stop-opacity:0.2'/%3E%3Cstop offset='100%25' style='stop-color:%2390caf9;stop-opacity:0.05'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 150 0 Q 120 50 150 100 Q 180 150 150 200 Q 120 250 150 300 Q 180 350 150 400 Q 120 450 150 500 Q 180 550 150 600 Q 120 650 150 700 Q 180 750 150 800' stroke='url(%23dnaLine)' stroke-width='2' fill='none'/%3E%3Cpath d='M 350 0 Q 380 50 350 100 Q 320 150 350 200 Q 380 250 350 300 Q 320 350 350 400 Q 380 450 350 500 Q 320 550 350 600 Q 380 650 350 700 Q 320 750 350 800' stroke='url(%23dnaLine)' stroke-width='2' fill='none'/%3E%3C/svg%3E");
-  background-repeat: repeat-y;
-  background-size: contain;
-  pointer-events: none;
-  opacity: 0.6;
-  z-index: 0;
+  z-index: 100;
 }
 
-.dashboard-content {
-  position: relative;
-  z-index: 1;
-  padding: 40px 40px;
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
 }
 
-.dashboard-title {
-  font-size: 36px;
+.nav-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.nav-brand h1 {
+  font-size: 24px;
   font-weight: 700;
-  color: #000;
-  margin: 0 0 30px 0;
-  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
 }
 
-.dashboard-layout {
+.role-badge {
+  background: #e9ecef;
+  color: #495057;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6c757d;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-tab:hover {
+  background: #f8f9fa;
+  color: #495057;
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #495057;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  background: #c82333;
+  transform: translateY(-1px);
+}
+
+/* Main Content Area */
+.dashboard-main {
+  flex: 1;
+  padding: 30px;
+}
+
+.dashboard-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Welcome Banner */
+.welcome-banner {
+  background: white;
+  border-radius: 20px;
+  padding: 30px 40px;
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.banner-content h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 10px 0;
+}
+
+.banner-content p {
+  font-size: 15px;
+  color: #6c757d;
+  margin: 0;
+  max-width: 500px;
+}
+
+.banner-stats {
+  display: flex;
+  gap: 40px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #6c757d;
+  margin-top: 5px;
+}
+
+/* Two Column Layout - Full Width */
+.two-column-layout {
   display: grid;
-  grid-template-columns: 1fr 350px;
+  grid-template-columns: 1fr 450px;
   gap: 30px;
-  align-items: start;
+  width: 100%;
 }
 
-.main-section {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.left-column {
+  width: 100%;
 }
 
-.sidebar-right {
-  display: flex;
-  flex-direction: column;
+.right-column {
+  width: 100%;
 }
 
-@media (max-width: 1200px) {
-  .dashboard-layout {
-    grid-template-columns: 1fr;
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .dashboard-container {
+    padding: 0 20px;
   }
-
-  .dna-background {
-    width: 100%;
+  
+  .two-column-layout {
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+  }
+  
+  .welcome-banner {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+  
+  .banner-content p {
+    max-width: 100%;
   }
 }
 
 @media (max-width: 768px) {
-  .dashboard-content {
-    padding: 24px 16px;
+  .nav-container {
+    padding: 0 16px;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 16px;
   }
-
-  .dashboard-title {
-    font-size: 28px;
-    margin-bottom: 24px;
+  
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: 12px;
   }
+  
+  .dashboard-main {
+    padding: 16px;
+  }
+  
+  .two-column-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .welcome-banner {
+    padding: 20px;
+  }
+  
+  .banner-content h2 {
+    font-size: 22px;
+  }
+  
+  .banner-stats {
+    gap: 20px;
+  }
+}
 
-  .dashboard-layout {
-    gap: 24px;
+@media (max-width: 480px) {
+  .nav-tab {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  
+  .nav-tab svg {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .user-info span {
+    display: none;
+  }
+  
+  .logout-btn span {
+    display: none;
+  }
+  
+  .logout-btn {
+    padding: 8px 12px;
   }
 }

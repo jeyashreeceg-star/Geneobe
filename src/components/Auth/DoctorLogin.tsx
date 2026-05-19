@@ -56,6 +56,37 @@ const DoctorLogin: React.FC<DoctorLoginProps> = ({ setCurrentStep }) => {
     }
   };
 
+  // Inline styles
+  const inputWrapperStyle: React.CSSProperties = {
+    position: 'relative',
+    marginBottom: '20px',
+    width: '100%',
+  };
+
+  const iconStyle: React.CSSProperties = {
+    position: 'absolute',
+    left: '14px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#94a3b8',
+    zIndex: 2,
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '14px 16px 14px 48px',
+    border: '2px solid #e2e8f0',
+    borderRadius: '12px',
+    fontSize: '16px',
+    color: '#1e293b',
+    background: '#ffffff',
+    transition: 'all 0.2s ease',
+    outline: 'none',
+  };
+
   return (
     <div className="auth-form-container">
       <button 
@@ -70,11 +101,11 @@ const DoctorLogin: React.FC<DoctorLoginProps> = ({ setCurrentStep }) => {
         <h1>GeneObe Platform</h1>
       </div>
 
-      <h2 className="form-title">Doctor Login - GeneObe Platform</h2>
+      <h2 className="form-title">Doctor Login</h2>
 
       <form onSubmit={handleSubmit} className="auth-form">
-        <div className="form-group">
-          <div className="input-icon">
+        <div style={inputWrapperStyle}>
+          <div style={iconStyle}>
             <Mail size={20} />
           </div>
           <input
@@ -83,12 +114,13 @@ const DoctorLogin: React.FC<DoctorLoginProps> = ({ setCurrentStep }) => {
             placeholder="Institutional Email"
             value={formData.email}
             onChange={handleChange}
+            style={inputStyle}
             required
           />
         </div>
 
-        <div className="form-group">
-          <div className="input-icon">
+        <div style={inputWrapperStyle}>
+          <div style={iconStyle}>
             <Lock size={20} />
           </div>
           <input
@@ -97,6 +129,7 @@ const DoctorLogin: React.FC<DoctorLoginProps> = ({ setCurrentStep }) => {
             placeholder="Password"
             value={formData.password}
             onChange={handleChange}
+            style={inputStyle}
             required
           />
         </div>
